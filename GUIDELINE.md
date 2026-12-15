@@ -207,7 +207,7 @@ sure nobody gets around Access via the `run.app` URL, the VPS IP or a
   preview_urls = false
 
   [observability]
-  enabled = true
+  enabled = false
 
   [unsafe.metadata]
   keep_bindings = ["plain_text", "json", "secret_text", "secret_key"]
@@ -217,8 +217,10 @@ sure nobody gets around Access via the `run.app` URL, the VPS IP or a
   (Workers → *name* → Settings → Domains & Routes) and deploys leave it alone.
   Logging is the opposite: every deploy applies `[observability]` from
   `wrangler.toml`, so a dashboard toggle lasts only until the next push (and
-  with no block, a deploy turns logs off). Keep `enabled = true` and change
-  logging in `wrangler.toml`, not in the dashboard.
+  with no block, a deploy turns logs off). Default: `enabled = false`, so
+  Workers Logs stay off; `wrangler tail` still shows live logs when debugging.
+  To keep logs on, set `enabled = true`. Change it in `wrangler.toml`, not in
+  the dashboard.
   Local dev secrets go in `.dev.vars` (git-ignored).
 - **Containers:** an `.env` next to the compose file, `chmod 600`. On Cloud
   Run, non-secret settings via `--set-env-vars`, secrets via
@@ -275,9 +277,9 @@ jobs:
 - A deploy replaces only the code: bindings stay (`keep_bindings`), the
   custom domain stays, `workers.dev` and preview URLs stay off so the custom
   domain behind Access is the only way in.
-- Workers Logs follow `wrangler.toml` on every deploy (§7): `[observability] enabled = true` turns them back on even if they were
-  switched off in the dashboard; StocksMCP has no block, so each deploy turns
-  them off.
+- Workers Logs follow `wrangler.toml` on every deploy (§7): whatever
+  `[observability]` says wins over a dashboard toggle at the next deploy;
+  StocksMCP has no block, so each deploy turns them off.
 - Add a test/typecheck step before deploy once the repo has tests.
 - Manual deploy: `npx wrangler login && npx wrangler deploy`.
 
@@ -398,7 +400,7 @@ agent's) briefing. Sections, in order:
 - [ ] Writes behind `ALLOW_WRITES` (default off), `dry_run` where it matters
 - [ ] Secrets only in dashboard / `.env` / Secret Manager; tokens redacted
 - [ ] `node --test` suite with faked upstream and Access JWT tests
-- [ ] Worker: `workers_dev = false`, `preview_urls = false`, `keep_bindings`, `[observability] enabled = true`
+- [ ] Worker: `workers_dev = false`, `preview_urls = false`, `keep_bindings`, `[observability] enabled = false`
 - [ ] Container: multi-arch image, non-root, `/data` volume, healthcheck, `127.0.0.1` bind
 - [ ] CI deploys on push to `main`, skips Markdown-only pushes
 - [ ] README sections per §10
